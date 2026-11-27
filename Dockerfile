@@ -18,7 +18,10 @@ COPY . ./
 # Instala deps do agente (workspace independente).
 # --ignore-scripts evita o postinstall que tenta git submodule update
 # (submodule 9router não é usado no deploy unificado).
-RUN cd apps/agent && npm install --omit=dev --no-audit --no-fund --ignore-scripts
+# O COPY acima restaurou o package.json original (com vitest 4.x). Como apps/agent e workspace
+# da raiz, o npm resolve a arvore da raiz inteira e cai no mesmo bug do arborist (edgesOut).
+# Remove as devDependencies de novo antes de instalar o agente.
+RUN npm pkg delete devDependencies && cd apps/agent && npm install --omit=dev --no-audit --no-fund --ignore-scripts
 
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
